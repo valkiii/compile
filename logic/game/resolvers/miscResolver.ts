@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { GameState, Player, PlayedCard, AnimationRequest } from '../../../types';
+import { GameState, Player, PlayedCard, AnimationRequest, WinningBoard, FinalBoardSide } from '../../../types';
 import { drawFromOpponentDeck } from '../../../utils/gameStateModifiers';
 import { log, setLogSource, setLogPhase, increaseLogIndent } from '../../utils/log';
 import { recalculateAllLaneValues } from '../stateManager';
@@ -25,6 +25,19 @@ export type CompileResult = {
     newState: GameState;
     animationRequests?: AnimationRequest[];
 };
+
+const snapshotSide = (state: GameState, p: Player): FinalBoardSide => ({
+    protocols: [...state[p].protocols],
+    compiled: [...state[p].compiled],
+    laneValues: [...state[p].laneValues],
+    lanes: state[p].lanes.map(lane => lane.map(card => ({ ...card }))),
+});
+
+const snapshotBoard = (state: GameState, laneIndex: number): WinningBoard => ({
+    laneIndex,
+    player: snapshotSide(state, 'player'),
+    opponent: snapshotSide(state, 'opponent'),
+});
 
 export const performCompile = (prevState: GameState, laneIndex: number, onEndGame: (winner: Player, finalState: GameState) => void): GameState => {
     const compiler = prevState.turn;
@@ -65,6 +78,8 @@ export const performCompile = (prevState: GameState, laneIndex: number, onEndGam
     }
 
     // If no control or after rearrange, proceed with compile
+    // Board as it stands now: shown on the Results screen if this compile wins the game
+    const boardBeforeCompile = snapshotBoard(newState, laneIndex);
     let compilerState = { ...newState[compiler] };
     let nonCompilerState = { ...newState[nonCompiler] };
 
@@ -242,6 +257,7 @@ export const performCompile = (prevState: GameState, laneIndex: number, onEndGam
     const win = compilerState.compiled.every(c => c === true);
     if (win) {
         newState.winner = compiler;
+        newState.winningBoard = boardBeforeCompile;
         onEndGame(compiler, newState);
         return newState;
     }

@@ -596,6 +596,21 @@ export interface LogEntry {
     targetCardRefs?: LogCardRef[];
 }
 
+/** One side of the board as it stood right before the game-winning compile */
+export interface FinalBoardSide {
+    protocols: string[];
+    compiled: boolean[];
+    laneValues: number[];
+    lanes: PlayedCard[][];
+}
+
+/** Board right before the game-winning compile (the compile wipes the line, so the Results screen shows this) */
+export interface WinningBoard {
+    laneIndex: number;
+    player: FinalBoardSide;
+    opponent: FinalBoardSide;
+}
+
 export interface GameState {
     player: PlayerState;
     opponent: PlayerState;
@@ -604,6 +619,8 @@ export interface GameState {
     controlCardHolder: Player | null;
     useControlMechanic: boolean;
     winner: Player | null;
+    /** Set when a compile wins the game: the board before that compile deleted the line */
+    winningBoard?: WinningBoard;
     log: LogEntry[];
     actionRequired: ActionRequired;
     queuedActions: ActionRequired[];

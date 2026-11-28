@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Player } from '../App';
 import { Difficulty, GameMode, GameState } from '../types';
+import { FinalBoard } from '../components/FinalBoard';
+import { LogModal } from '../components/LogModal';
 
 interface ResultsScreenProps {
   onPlayAgain: () => void;
@@ -19,6 +21,7 @@ interface ResultsScreenProps {
 }
 
 export function ResultsScreen({ onPlayAgain, winner, finalState, difficulty, mode = 'standard', lossReason, onRematch }: ResultsScreenProps) {
+  const [showLog, setShowLog] = useState(false);
   if (!finalState) {
     return (
       <div className="screen">
@@ -31,6 +34,7 @@ export function ResultsScreen({ onPlayAgain, winner, finalState, difficulty, mod
   }
 
   const hasWon = winner === 'player';
+  const opponentLabel = mode === 'online' ? 'Rival' : `Opponent (${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)})`;
   const getProtocolClass = (baseClass: string, isCompiled: boolean) => {
       let classes = [baseClass];
       if (isCompiled) classes.push('compiled');
@@ -56,7 +60,7 @@ export function ResultsScreen({ onPlayAgain, winner, finalState, difficulty, mod
         <div className="results-body">
             <div className="final-score-section">
                 <h3>Final Score</h3>
-                <h4 className="results-label results-opponent-label">{mode === 'online' ? 'Rival' : `Opponent (${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)})`}</h4>
+                <h4 className="results-label results-opponent-label">{opponentLabel}</h4>
                 <div className="protocol-bars-container">
                     <div className="protocol-bar opponent-bar">
                         {finalState.opponent.protocols.map((p, i) => 
@@ -114,7 +118,18 @@ export function ResultsScreen({ onPlayAgain, winner, finalState, difficulty, mod
                 </div>
             </div>
         </div>
-        
+
+        {finalState.winningBoard && (
+          <FinalBoard board={finalState.winningBoard} winner={winner} opponentLabel={opponentLabel} />
+        )}
+
+        {finalState.log.length > 0 && (
+          <button className="btn results-log-btn" onClick={() => setShowLog(true)}>
+            Game Log
+          </button>
+        )}
+        {showLog && <LogModal log={finalState.log} onClose={() => setShowLog(false)} />}
+
         {onRematch ? (
           <div className="results-online-actions">
             <button className="btn btn-start" onClick={onRematch}>Rematch</button>

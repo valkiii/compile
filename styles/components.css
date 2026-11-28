@@ -1212,6 +1212,15 @@
 }
 
 /* --- Results Screen --- */
+/* Scrolls when the winning board makes it taller than the window; stays centred otherwise */
+.screen.results-screen {
+    justify-content: flex-start;
+    overflow-y: auto;
+}
+.results-screen > .results-screen-content {
+    margin: auto 0;
+    flex-shrink: 0;
+}
 .results-screen-content {
     display: flex;
     flex-direction: column;
@@ -1346,6 +1355,85 @@
 .stat-item-value.opponent {
     color: var(--danger-color);
 }
+
+/* Results: board right before the game-winning compile */
+.final-board-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.final-board-section h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--secondary-color);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--surface-hover);
+    padding-bottom: 0.75rem;
+}
+.final-board-caption {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+.final-board-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+.final-board-row.opponent { align-items: end; }
+.final-board-row.player { align-items: start; }
+.final-board-lane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.4rem;
+    border: 1px solid var(--surface-hover);
+    border-radius: 6px;
+}
+.final-board-row.opponent .final-board-lane { flex-direction: column-reverse; }
+.final-board-lane.winning {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 10px var(--primary-color);
+}
+.final-board-protocol {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
+.final-board-row.opponent .final-board-protocol { color: var(--danger-color); }
+.final-board-row.player .final-board-protocol { color: var(--primary-color); }
+.final-board-value { font-weight: 700; }
+.final-board-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.final-board-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--chip-color, var(--surface-hover));
+    border-left-width: 4px;
+    border-radius: 4px;
+    background: var(--background-color, rgba(0, 0, 0, 0.3));
+    color: var(--text-color);
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+}
+.final-board-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+.final-board-chip.face-down { opacity: 0.6; border-style: dashed; }
+.final-board-chip-note { font-size: 0.7rem; opacity: 0.8; }
+.final-board-empty { font-size: 0.75rem; opacity: 0.5; }
+.results-log-btn { align-self: center; }
 
 /* --- Coin Flip Modal --- */
 .coin-flip-modal-overlay {
