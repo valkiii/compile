@@ -78,6 +78,7 @@
             "action": "passive_rule",
             "rule": {
               "type": "block_face_down_play",
+              "target": "opponent",
               "scope": "this_lane"
             }
           },
