@@ -301,3 +301,12 @@
 .card-set-warning {
   color: var(--danger-color) !important;
 }
+
+.ai-lookahead-options {
+  align-items: center;
+}
+
+.ai-lookahead-options .mode-description {
+  margin: 0;
+  white-space: nowrap;
+}

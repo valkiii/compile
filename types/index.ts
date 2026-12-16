@@ -8,7 +8,7 @@ import type { AnimationQueueItem } from "./animation";
 export type { Card };
 
 export type Player = 'player' | 'opponent';
-export type Difficulty = 'easy' | 'normal' | 'hard';
+export type Difficulty = 'easy' | 'normal' | 'hard' | 'extra_hard';
 /** standard = drafted match vs AI, solo = "Deck Run" solo variant, tutorial = guided first game, online = vs a friend */
 export type GameMode = 'standard' | 'solo' | 'tutorial' | 'online';
 

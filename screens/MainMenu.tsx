@@ -14,6 +14,7 @@ import { checkOwnerNetwork } from '../multiplayer/ownerNetwork';
 import { confirmMovesEnabled, setConfirmMoves } from '../components/ConfirmMove';
 import { haptic, hapticsEnabled, setHaptics } from '../utils/haptics';
 import { CARD_SETS, MIN_PROTOCOLS, countProtocolsInSets, getCardSets, setCardSets } from '../utils/cardSets';
+import { LOOKAHEAD_CHOICES, getAISettings, setAISettings } from '../logic/ai/aiSettings';
 
 interface MainMenuProps {
   onNavigate: (screen: 'ProtocolSelection' | 'CardLibrary' | 'Statistics' | 'CustomProtocols' | 'Rules' | 'Tutorial' | 'OnlineLobby') => void;
@@ -34,6 +35,8 @@ export function MainMenu({ onNavigate, difficulty, setDifficulty, useControl, on
   const [confirmMoves, setConfirmMovesState] = useState(confirmMovesEnabled);
   const [vibration, setVibration] = useState(hapticsEnabled);
   const [cardSets, setCardSetsState] = useState<string[]>(getCardSets);
+  const [aiSettings, setAISettingsState] = useState(getAISettings);
+  const updateAISettings = (next: Parameters<typeof setAISettings>[0]) => setAISettingsState(setAISettings(next));
   const protocolCount = countProtocolsInSets(cardSets);
   const tooFewProtocols = protocolCount < MIN_PROTOCOLS;
   const toggleCardSet = (set: string) => {
@@ -168,7 +171,37 @@ export function MainMenu({ onNavigate, difficulty, setDifficulty, useControl, on
                 <button className={`btn ${difficulty === 'easy' ? 'active' : ''}`} onClick={() => setDifficulty('easy')}>Easy</button>
                 <button className={`btn ${difficulty === 'normal' ? 'active' : ''}`} onClick={() => setDifficulty('normal')}>Normal</button>
                 <button className={`btn ${difficulty === 'hard' ? 'active' : ''}`} onClick={() => setDifficulty('hard')}>Hard</button>
+                <button className={`btn ${difficulty === 'extra_hard' ? 'active' : ''}`} onClick={() => setDifficulty('extra_hard')}>Extra Hard</button>
               </div>
+              {difficulty === 'extra_hard' && (
+                <div className="difficulty-options ai-lookahead-options">
+                  <span className="mode-description">Looks ahead:</span>
+                  {LOOKAHEAD_CHOICES.map(turns => (
+                    <button key={turns} className={`btn ${aiSettings.lookahead === turns ? 'active' : ''}`} onClick={() => updateAISettings({ lookahead: turns })}>
+                      {turns} turns{turns === 4 ? ' (strongest)' : ''}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {(difficulty === 'hard' || difficulty === 'extra_hard') && (
+                <>
+                  <div className="control-mechanic-selector">
+                    <input
+                      type="checkbox"
+                      id="ai-sees-hand"
+                      checked={aiSettings.aiSeesHand}
+                      onChange={(e) => updateAISettings({ aiSeesHand: e.target.checked })}
+                    />
+                    <label htmlFor="ai-sees-hand">AI can see my hand and the deck order</label>
+                  </div>
+                  <p className="mode-description">
+                    {difficulty === 'extra_hard'
+                      ? `Plays its move, your reply, its next move... ${aiSettings.lookahead} turns deep (up to 1.5 s per move). `
+                      : ''}
+                    After the game, the results screen reviews your moves.
+                  </p>
+                </>
+              )}
             </div>
             <div className="control-mechanic-selector">
                 <input

@@ -6,7 +6,7 @@
 import { GameState, ActionRequired, AIAction, Player, Difficulty, EffectResult, AnimationRequest, EffectContext, GamePhase, PlayedCard } from '../../types';
 import { easyAI } from '../ai/easy';
 import { normalAI } from '../ai/normal';
-import { hardAI } from '../ai/hard';
+import { extraHardAI, hardAI } from '../ai/hard';
 import * as resolvers from './resolvers';
 import { executeOnPlayEffect } from '../effectExecutor';
 import { findCardOnBoard } from './helpers/actionUtils';
@@ -90,6 +90,8 @@ const getAIAction = (state: GameState, action: ActionRequired | null, difficulty
             return normalAI(state, action);
         case 'hard':
             return hardAI(state, action);
+        case 'extra_hard':
+            return extraHardAI(state, action);
         default:
             return easyAI(state, action);
     }

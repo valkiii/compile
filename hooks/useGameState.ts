@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { recordPlayerTurn, startReviewRecording } from '../logic/ai/hard/moveReview';
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { GameState, Player, Difficulty, PlayedCard, AnimationRequest, GamePhase, ActionRequired, Card } from '../types';
 import * as stateManager from '../logic/game/stateManager';
@@ -73,6 +74,10 @@ export const useGameState = (
         return stateManager.recalculateAllLaneValues(initialState);
     });
     const decide = online?.decide;
+
+    // Hard / Extra Hard: save the position before each of the human's turns for the move review.
+    const reviewThisGame = !online && (difficulty === 'hard' || difficulty === 'extra_hard');
+    useState(() => startReviewRecording()); // once per game, before the first turn
     const remoteVersion = online?.remoteVersion ?? 0;
 
     const [selectedCard, setSelectedCard] = useState<string | null>(null);
@@ -168,6 +173,9 @@ export const useGameState = (
         if (!selectedCard || gameState.turn !== 'player' || gameState.phase !== 'action') return;
         const cardId = selectedCard;
         setSelectedCard(null);
+        if (reviewThisGame && targetOwner === 'player') {
+            recordPlayerTurn(gameState, { type: 'playCard', cardId, laneIndex, isFaceUp });
+        }
 
         // Use the animation queue system if available
         if (enqueueAnimation) {
@@ -328,6 +336,7 @@ export const useGameState = (
 
     const fillHand = () => {
         if (gameState.turn !== 'player' || gameState.phase !== 'action' || gameState.actionRequired) return;
+        if (reviewThisGame) recordPlayerTurn(gameState, { type: 'fillHand' });
         setGameState(prev => {
             const turnProgressionCb = getTurnProgressionCallback(prev.phase);
             let newState = resolvers.fillHand(prev, 'player');

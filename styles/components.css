@@ -1985,3 +1985,37 @@ button.control-coin {
   align-items: center;
   justify-content: center;
 }
+
+/* --- Move review (results screen, Hard / Extra Hard) --- */
+.move-review-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.move-review-item {
+    border: 1px solid var(--surface-hover);
+    border-left: 4px solid var(--secondary-color);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+.move-review-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Orbitron', sans-serif;
+}
+.move-review-reason { opacity: 0.85; }
+.move-review-item.rating-best { border-left-color: #4ade80; }
+.move-review-item.rating-good { border-left-color: #a3e635; }
+.move-review-item.rating-inaccuracy { border-left-color: #fbbf24; }
+.move-review-item.rating-mistake { border-left-color: #f87171; }
+.rating-best .move-review-rating { color: #4ade80; }
+.rating-good .move-review-rating { color: #a3e635; }
+.rating-inaccuracy .move-review-rating { color: #fbbf24; }
+.rating-mistake .move-review-rating { color: #f87171; }

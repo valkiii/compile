@@ -42,6 +42,8 @@ import { ModeDetector } from './ModeDetector';
 import { Evaluator } from './Evaluator';
 import { Simulator, ActionDecider } from './Simulator';
 import { MoveGenerator } from './MoveGenerator';
+import { DeepSearch, SearchLine } from './DeepSearch';
+import { hideUnknownInfo } from './hiddenInfo';
 import {
     DEFAULT_HARD_AI_CONFIG,
     HardAIConfig,
@@ -59,6 +61,15 @@ class NormalAIDecider implements ActionDecider {
     }
 }
 
+export interface HardDecideOptions {
+    /** Turns to look ahead for top-level moves; 2 (default) = Hard: our move + the reply. */
+    turns?: number;
+    /** false = the AI guesses the human's hand and deck order instead of reading them. */
+    seesHand?: boolean;
+    /** Thinking time for the deep search. */
+    timeLimitMs?: number;
+}
+
 export class HardAI {
     private readonly cloner: StateCloner;
     private readonly handAssessor: HandQualityAssessor;
@@ -67,6 +78,7 @@ export class HardAI {
     private readonly simulator: Simulator;
     private readonly moveGenerator: MoveGenerator;
     private readonly subDecider: NormalAIDecider;
+    private readonly deepSearch: DeepSearch;
 
     constructor(private readonly config: HardAIConfig = DEFAULT_HARD_AI_CONFIG) {
         this.cloner = new StateCloner();
@@ -76,23 +88,46 @@ export class HardAI {
         this.simulator = new Simulator(this.cloner, config);
         this.moveGenerator = new MoveGenerator(config);
         this.subDecider = new NormalAIDecider();
+        this.deepSearch = new DeepSearch(this.simulator, this.evaluator, this.moveGenerator, this.subDecider, config.maxCandidatesPerDecision);
     }
 
     // -------------------------------------------------------------------------
     // PUBLIC ENTRY POINT - matches easyAI/normalAI signature
     // -------------------------------------------------------------------------
 
-    decide(state: GameState, action: ActionRequired | null): AIAction {
+    decide(state: GameState, action: ActionRequired | null, options: HardDecideOptions = {}): AIAction {
         // Hard AI always plays as the opponent (the human is 'player').
         const perspective: Player = 'opponent';
 
         try {
-            return this.decideInternal(state, action, perspective);
+            // Fair play: guess the human's hidden cards instead of reading them. Decks are only
+            // shuffled for top-level moves (some prompts point at cards in a revealed deck).
+            const view = options.seesHand === false ? hideUnknownInfo(state, perspective, !action) : state;
+            if (!action && options.turns !== undefined) {
+                const best = this.analyse(view, perspective, options.turns!, options.timeLimitMs ?? 1500)[0];
+                if (best) return best.move;
+            }
+            return this.decideInternal(view, action, perspective);
         } catch (err) {
             // Last-ditch fallback: never throw out of the AI.
             this.debugLog('HardAI exception, falling back to normalAI', err);
             return normalAI(state, action);
         }
+    }
+
+    /**
+     * Look `turns` turns ahead for a top-level move of `side` (Extra Hard, move review).
+     * Returns every root move, best first. `mustSearch` moves are searched deeply even
+     * when they are not among the most promising ones.
+     */
+    analyse(state: GameState, side: Player, turns: number, timeLimitMs: number, mustSearch?: (move: AIAction) => boolean): SearchLine[] {
+        const ctx = this.modeDetector.detect(state, side);
+        return this.deepSearch.search(state, side, ctx, {
+            turns,
+            width: 3,
+            deadline: Date.now() + timeLimitMs,
+            mustSearch,
+        });
     }
 
     // -------------------------------------------------------------------------

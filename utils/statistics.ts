@@ -51,6 +51,7 @@ export interface GameStatistics {
         easy: { played: number; wins: number; losses: number };
         normal: { played: number; wins: number; losses: number };
         hard: { played: number; wins: number; losses: number };
+        extra_hard: { played: number; wins: number; losses: number };
     };
 
     cards: {
@@ -181,6 +182,7 @@ export function initializeStatistics(): GameStatistics {
             easy: { played: 0, wins: 0, losses: 0 },
             normal: { played: 0, wins: 0, losses: 0 },
             hard: { played: 0, wins: 0, losses: 0 },
+            extra_hard: { played: 0, wins: 0, losses: 0 },
         },
         cards: {
             played: {},
@@ -251,6 +253,10 @@ export function loadStatistics(): GameStatistics {
                 lastGameDuration: parsed.global?.lastGameDuration || null,
             },
             protocols: migratedProtocols,
+            aiDifficulty: {
+                ...parsed.aiDifficulty,
+                extra_hard: parsed.aiDifficulty?.extra_hard || { played: 0, wins: 0, losses: 0 },
+            },
             control: {
                 gamesWithControl: parsed.control?.gamesWithControl || 0,
                 gamesWithoutControl: parsed.control?.gamesWithoutControl || 0,
@@ -403,7 +409,8 @@ export function updateStatisticsOnGameEnd(
     const newAiDifficulty = {
         easy: { ...stats.aiDifficulty.easy },
         normal: { ...stats.aiDifficulty.normal },
-        hard: { ...stats.aiDifficulty.hard }
+        hard: { ...stats.aiDifficulty.hard },
+        extra_hard: { ...(stats.aiDifficulty.extra_hard ?? { played: 0, wins: 0, losses: 0 }) }
     };
     const newControl = { ...stats.control };
     const newActions = { ...stats.actions };

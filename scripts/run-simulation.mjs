@@ -4,7 +4,8 @@
  * Usage:   npm run simulate -- <games> <ai1> <ai2>
  * Example: npm run simulate -- 100 hard medium
  *
- *  - ai1 / ai2: easy | normal | medium | hard   (medium = normal)
+ *  - ai1 / ai2: easy | normal | medium | hard | extra_hard   (medium = normal)
+ *  - env SIM_LOOKAHEAD=3|4 (Extra Hard turns), SIM_FAIR=1 (Hard AIs may not read the other hand)
  *  - ai1 is PLAYER 1 (takes the first turn), ai2 is PLAYER 2
  *  - Logs: sim-results/<timestamp>_<ai1>-vs-<ai2>/game-NNN_winner-X.log
  */

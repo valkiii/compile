@@ -18,6 +18,7 @@ import {
     getAverageGameDuration,
 } from '../utils/statistics';
 import '../styles/StatisticsScreen.css';
+import { difficultyLabel } from '../logic/ai/aiSettings';
 
 type ActionType = 'played' | 'drawn' | 'discards' | 'deletes' | 'flips' | 'shifts' | 'returns' | 'compiles' | 'refreshes' | null;
 
@@ -175,12 +176,12 @@ export function StatisticsScreen({ onBack }: StatisticsScreenProps) {
                 <section className="stats-section">
                     <h2 className="section-title">AI Performance</h2>
                     <div className="ai-stats">
-                        {(['easy', 'normal', 'hard'] as const).map(diff => {
+                        {(['easy', 'normal', 'hard', 'extra_hard'] as const).map(diff => {
                             const data = stats.aiDifficulty[diff];
                             const diffWinRate = data.played > 0 ? (data.wins / data.played) * 100 : 0;
                             return (
                                 <div key={diff} className="ai-item">
-                                    <span className="ai-name">{diff}</span>
+                                    <span className="ai-name">{difficultyLabel(diff)}</span>
                                     <span className="ai-record">
                                         <span className="win">{data.wins}W</span> - <span className="loss">{data.losses}L</span>
                                     </span>

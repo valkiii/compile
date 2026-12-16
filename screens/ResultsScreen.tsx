@@ -8,6 +8,8 @@ import { Player } from '../App';
 import { Difficulty, GameMode, GameState } from '../types';
 import { FinalBoard } from '../components/FinalBoard';
 import { LogModal } from '../components/LogModal';
+import { MoveReview } from '../components/MoveReview';
+import { difficultyLabel } from '../logic/ai/aiSettings';
 
 interface ResultsScreenProps {
   onPlayAgain: () => void;
@@ -34,7 +36,7 @@ export function ResultsScreen({ onPlayAgain, winner, finalState, difficulty, mod
   }
 
   const hasWon = winner === 'player';
-  const opponentLabel = mode === 'online' ? 'Rival' : `Opponent (${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)})`;
+  const opponentLabel = mode === 'online' ? 'Rival' : `Opponent (${difficultyLabel(difficulty)})`;
   const getProtocolClass = (baseClass: string, isCompiled: boolean) => {
       let classes = [baseClass];
       if (isCompiled) classes.push('compiled');
@@ -129,6 +131,7 @@ export function ResultsScreen({ onPlayAgain, winner, finalState, difficulty, mod
           </button>
         )}
         {showLog && <LogModal log={finalState.log} onClose={() => setShowLog(false)} />}
+        {mode !== 'online' && <MoveReview />}
 
         {onRematch ? (
           <div className="results-online-actions">

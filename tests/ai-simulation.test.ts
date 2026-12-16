@@ -32,6 +32,7 @@ function parseDifficulty(raw: string | undefined, fallback: Difficulty): Difficu
     if (v === 'easy') return 'easy';
     if (v === 'normal' || v === 'medium') return 'normal';
     if (v === 'hard') return 'hard';
+    if (v === 'extra_hard' || v === 'extrahard') return 'extra_hard';
     return fallback;
 }
 
@@ -57,8 +58,14 @@ type GameResult = {
     logFile: string;
 };
 
-beforeAll(() => {
+beforeAll(async () => {
     installLocalStorageShim();
+    // SIM_LOOKAHEAD=3|4 (Extra Hard), SIM_FAIR=1 (Hard / Extra Hard may not read the other hand)
+    const { setAISettings } = await import('../logic/ai/aiSettings');
+    setAISettings({
+        lookahead: Number(process.env.SIM_LOOKAHEAD || 4),
+        aiSeesHand: process.env.SIM_FAIR !== '1',
+    });
     seedProtocols(allProtocolNames());
 });
 
