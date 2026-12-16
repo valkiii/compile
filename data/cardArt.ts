@@ -75,3 +75,10 @@ export function protocolTileUrl(protocol: string): string | null {
     if ((!source && !ownerBase) || !CARD_ART[protocol.toLowerCase()]) return null;
     return artUrl(`${protocol.toLowerCase()}-tile.webp`);
 }
+
+/** Every art URL of the owner's private door, to keep on the device for offline games. */
+export function allOwnerArtUrls(): string[] {
+    if (!ownerBase) return [];
+    return Object.entries(CARD_ART).flatMap(([protocol, values]) =>
+        [...values.map(v => `${protocol}-${v}`), `${protocol}-tile`].map(name => `${ownerBase}/art/${name}.webp`));
+}

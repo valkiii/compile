@@ -17,7 +17,8 @@ import { TutorialScreen } from './screens/TutorialScreen';
 import { OnlineLobby } from './screens/OnlineLobby';
 import { OnlineDraft } from './screens/OnlineDraft';
 import { RelayClient, Role, loadSavedSession, setOwnerKey, relayHttpBase } from './multiplayer/relayClient';
-import { setCardArtSource, setOwnerArtBase } from './data/cardArt';
+import { allOwnerArtUrls, setCardArtSource, setOwnerArtBase } from './data/cardArt';
+
 import { unlockAudio } from './utils/sound';
 import { initHaptics } from './utils/haptics';
 import { takeFragmentParams } from './multiplayer/invite';
@@ -28,6 +29,8 @@ import { CoinFlipModal } from './components/CoinFlipModal';
 import { Difficulty, GameMode, GameState } from './types';
 import { loadDefaultCustomProtocols } from './logic/customProtocols/loadDefaultProtocols';
 import * as testScenarios from './utils/testScenarios';
+
+const OWNER_ART_KEY = 'compile_owner_art';
 
 type Screen = 'MainMenu' | 'ProtocolSelection' | 'GameScreen' | 'ResultsScreen' | 'CardLibrary' | 'Statistics' | 'CustomProtocols' | 'Rules' | 'Tutorial' | 'OnlineLobby' | 'OnlineDraft';
 
@@ -76,12 +79,20 @@ export function App() {
   }, [fragment]);
 
   // Owner's devices (on the tailnet) see the official card art in every game, also against the computer
+  // Once seen on the tailnet, this device keeps the art offline (service worker cache), so it
+  // shows the art right away, also on a plane.
   const [, setArtReady] = useState(false);
   useEffect(() => {
-    checkOwnerNetwork().then(ok => {
-      if (!ok) return;
+    if (localStorage.getItem(OWNER_ART_KEY)) {
       setOwnerArtBase(relayHttpBase('host'));
       setArtReady(true);
+    }
+    checkOwnerNetwork().then(ok => {
+      if (!ok) return;
+      localStorage.setItem(OWNER_ART_KEY, '1');
+      setOwnerArtBase(relayHttpBase('host'));
+      setArtReady(true);
+      navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({ type: 'cache-art', urls: allOwnerArtUrls() }));
     });
   }, []);
 
